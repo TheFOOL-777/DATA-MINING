@@ -1,0 +1,8 @@
+Itemset,Support_Count,Support
+bread & eggs,22,0.2
+bread & milk,22,0.2
+bread & coffee,22,0.2
+bread & butter,33,0.3
+eggs & milk,22,0.2
+milk & coffee,22,0.2
+rice & canned tuna,22,0.2

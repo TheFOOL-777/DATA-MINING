@@ -1,0 +1,15 @@
+Rule,Support,Confidence,Lift
+bread -> eggs,0.2,0.4,1.0
+bread -> milk,0.2,0.4,0.8
+bread -> coffee,0.2,0.4,1.0
+bread -> butter,0.3,0.6,2.0
+eggs -> bread,0.2,0.5,1.0
+eggs -> milk,0.2,0.5,1.0
+milk -> bread,0.2,0.4,0.8
+milk -> eggs,0.2,0.4,1.0
+milk -> coffee,0.2,0.4,1.0
+rice -> canned tuna,0.2,0.67,3.33
+canned tuna -> rice,0.2,1.0,3.33
+coffee -> bread,0.2,0.5,1.0
+coffee -> milk,0.2,0.5,1.0
+butter -> bread,0.3,1.0,2.0

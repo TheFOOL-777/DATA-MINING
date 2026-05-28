@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Association Rule Mining — Grocery Store</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0b0e14;
+    color: #e8ecf5;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    margin-bottom: 10px;
+    color: #00e5a0;
+  }
+
+  h2 {
+    margin-top: 30px;
+    margin-bottom: 15px;
+    color: #4f7fff;
+    border-bottom: 2px solid #00e5a0;
+    padding-bottom: 10px;
+  }
+
+  .upload-section {
+    background: #1a1f2e;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    border: 2px dashed #00e5a0;
+  }
+
+  .file-input {
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  button {
+    background: #00e5a0;
+    color: #0b0e14;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-right: 10px;
+  }
+
+  button:hover {
+    background: #00d186;
+  }
+
+  button:disabled {
+    background: #666;
+    cursor: not-allowed;
+  }
+
+  .status {
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 4px;
+    background: #13161f;
+    color: #6b7394;
+  }
+
+  .status.loading {
+    color: #00e5a0;
+  }
+
+  .status.error {
+    background: #ff6b6b33;
+    color: #ff6b6b;
+  }
+
+  .status.success {
+    background: #00e5a033;
+    color: #00e5a0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    background: #13161f;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #252a3a;
+  }
+
+  th {
+    background: #1a1f2e;
+    color: #00e5a0;
+    font-weight: bold;
+  }
+
+  tr:hover {
+    background: #1a1f2e;
+  }
+
+  .matrix-table {
+    font-size: 12px;
+  }
+
+  .matrix-table th, .matrix-table td {
+    padding: 8px;
+  }
+
+  #terminal {
+    background: #0b0e14;
+    border: 1px solid #252a3a;
+    border-radius: 4px;
+    padding: 15px;
+    margin-bottom: 20px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    max-height: 300px;
+    overflow-y: auto;
+    display: none;
+  }
+
+  .section {
+    margin-bottom: 30px;
+  }
+
+  input[type="file"] {
+    display: none;
+  }
+
+  label {
+    display: inline-block;
+    background: #4f7fff;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-right: 10px;
+  }
+
+  label:hover {
+    background: #3a5fe6;
+  }
+
+  .file-badge {
+    display: none;
+    background: #00e5a033;
+    color: #00e5a0;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🛒 Association Rule Mining — Grocery Store</h1>
+  <p style="color: #6b7394; margin-bottom: 20px;">Data mining analysis using Apriori algorithm</p>
+
+  <!-- UPLOAD SECTION -->
+  <div class="upload-section">
+    <h2 style="margin-top: 0">Upload CSV & Run Analysis</h2>
+    <input type="file" id="csv-input" accept=".csv" />
+    <label for="csv-input">📁 Choose CSV File</label>
+    <span class="file-badge" id="file-badge"></span>
+    <div style="margin-top: 15px;">
+      <button id="run-btn" disabled>▶️ Run Analysis</button>
+      <button id="load-default-btn">📊 Load Pre-Generated Results</button>
+    </div>
+    <div id="status" class="status" style="display: none;"></div>
+  </div>
+
+  <!-- TERMINAL OUTPUT -->
+  <div id="terminal"></div>
+
+  <!-- RESULTS SECTION -->
+  <div id="results" style="display: none;">
+    <!-- FREQUENT 1-ITEMSETS -->
+    <div class="section">
+      <h2>Frequent 1-Itemsets</h2>
+      <table id="itemsets-1-table">
+        <thead>
+          <tr><th>Item</th><th>Support Count</th><th>Support %</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- FREQUENT 2-ITEMSETS -->
+    <div class="section">
+      <h2>Frequent 2-Itemsets</h2>
+      <table id="itemsets-2-table">
+        <thead>
+          <tr><th>Itemset</th><th>Support Count</th><th>Support %</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- ASSOCIATION RULES -->
+    <div class="section">
+      <h2>Association Rules</h2>
+      <table id="rules-table">
+        <thead>
+          <tr><th>Rule</th><th>Support</th><th>Confidence</th><th>Lift</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- CORRELATION MATRIX -->
+    <div class="section">
+      <h2>Item Correlation Matrix</h2>
+      <div id="matrix-wrap"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const csvInput = document.getElementById('csv-input');
+const runBtn = document.getElementById('run-btn');
+const loadDefaultBtn = document.getElementById('load-default-btn');
+const fileBadge = document.getElementById('file-badge');
+const statusEl = document.getElementById('status');
+const terminalEl = document.getElementById('terminal');
+const resultsEl = document.getElementById('results');
+
+let csvContent = null;
+
+function setStatus(msg, type = 'info') {
+  statusEl.style.display = 'block';
+  statusEl.className = 'status ' + type;
+  statusEl.innerHTML = msg;
+}
+
+function clearStatus() {
+  statusEl.style.display = 'none';
+}
+
+function addTerminalLine(line) {
+  terminalEl.style.display = 'block';
+  terminalEl.innerHTML += line + '\n';
+  terminalEl.scrollTop = terminalEl.scrollHeight;
+}
+
+csvInput.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    csvContent = ev.target.result;
+    fileBadge.style.display = 'inline-block';
+    fileBadge.textContent = '✓ ' + file.name;
+    runBtn.disabled = false;
+  };
+  reader.readAsText(file);
+});
+
+runBtn.addEventListener('click', async () => {
+  if (!csvContent) return;
+  runBtn.disabled = true;
+  setStatus('⏳ Analyzing CSV data...', 'loading');
+  terminalEl.innerHTML = '';
+  terminalEl.style.display = 'block';
+  resultsEl.style.display = 'none';
+
+  try {
+    // Parse CSV
+    const lines = csvContent.split('\n').filter(l => l.trim());
+    const transactions = [];
+    
+    for (let i = 1; i < lines.length; i++) {
+      const [, items] = lines[i].split(',').map(s => s.trim());
+      if (items) {
+        transactions.push(items.split(',').map(x => x.trim().toLowerCase()));
+      }
+    }
+
+    addTerminalLine(`Loaded ${transactions.length} transactions`);
+    const minSupport = 0.2;
+    
+    // Count items
+    const itemCounts = {};
+    transactions.forEach(trans => {
+      trans.forEach(item => {
+        itemCounts[item] = (itemCounts[item] || 0) + 1;
+      });
+    });
+
+    // Frequent 1-itemsets
+    const frequent1 = Object.entries(itemCounts)
+      .filter(([, count]) => count / transactions.length >= minSupport)
+      .map(([item, count]) => ({ item, count, support: count / transactions.length }))
+      .sort((a, b) => b.support - a.support);
+
+    addTerminalLine(`Found ${frequent1.length} frequent 1-itemsets`);
+
+    // Display results
+    displayResults(frequent1, transactions);
+    setStatus('✓ Analysis complete!', 'success');
+  } catch (err) {
+    setStatus('❌ Error: ' + err.message, 'error');
+    addTerminalLine('ERROR: ' + err.message);
+  }
+
+  runBtn.disabled = false;
+});
+
+loadDefaultBtn.addEventListener('click', async () => {
+  loadDefaultBtn.disabled = true;
+  setStatus('⏳ Loading pre-generated results...', 'loading');
+
+  try {
+    const [itemsets1, itemsets2, rules, correlation] = await Promise.all([
+      fetch('frequent_1_itemsets.csv').then(r => r.text()),
+      fetch('frequent_2_itemsets.csv').then(r => r.text()),
+      fetch('association_rules.csv').then(r => r.text()),
+      fetch('correlation_matrix.csv').then(r => r.text()),
+    ]);
+
+    displayPreGeneratedResults(itemsets1, itemsets2, rules, correlation);
+    setStatus('✓ Results loaded successfully!', 'success');
+  } catch (err) {
+    setStatus('❌ Error loading files: ' + err.message, 'error');
+  }
+
+  loadDefaultBtn.disabled = false;
+});
+
+function displayResults(frequent1, transactions) {
+  const table1 = document.querySelector('#itemsets-1-table tbody');
+  table1.innerHTML = '';
+  frequent1.forEach(({ item, count, support }) => {
+    const row = table1.insertRow();
+    row.innerHTML = `<td>${item}</td><td>${count}</td><td>${(support * 100).toFixed(1)}%</td>`;
+  });
+
+  resultsEl.style.display = 'block';
+}
+
+function displayPreGeneratedResults(csv1, csv2, csv3, csv4) {
+  // Parse and display 1-itemsets
+  const lines1 = csv1.split('\n').slice(1).filter(l => l.trim());
+  const table1 = document.querySelector('#itemsets-1-table tbody');
+  table1.innerHTML = '';
+  lines1.forEach(line => {
+    const [item, count, support] = line.split(',');
+    if (item) {
+      const row = table1.insertRow();
+      row.innerHTML = `<td>${item}</td><td>${count}</td><td>${(parseFloat(support) * 100).toFixed(1)}%</td>`;
+    }
+  });
+
+  // Parse and display 2-itemsets
+  const lines2 = csv2.split('\n').slice(1).filter(l => l.trim());
+  const table2 = document.querySelector('#itemsets-2-table tbody');
+  table2.innerHTML = '';
+  lines2.forEach(line => {
+    const parts = line.split(',');
+    if (parts[0]) {
+      const row = table2.insertRow();
+      row.innerHTML = `<td>${parts[0]}</td><td>${parts[1]}</td><td>${(parseFloat(parts[2]) * 100).toFixed(1)}%</td>`;
+    }
+  });
+
+  // Parse and display rules
+  const lines3 = csv3.split('\n').slice(1).filter(l => l.trim());
+  const table3 = document.querySelector('#rules-table tbody');
+  table3.innerHTML = '';
+  lines3.forEach(line => {
+    const parts = line.split(',');
+    if (parts[0]) {
+      const row = table3.insertRow();
+      row.innerHTML = `<td>${parts[0]}</td><td>${parseFloat(parts[1]).toFixed(2)}</td><td>${parseFloat(parts[2]).toFixed(2)}</td><td>${parseFloat(parts[3]).toFixed(2)}</td>`;
+    }
+  });
+
+  // Parse and display correlation matrix
+  const lines4 = csv4.split('\n');
+  const header = lines4[0].split(',').slice(1);
+  const matrixWrap = document.getElementById('matrix-wrap');
+  let html = '<table class="matrix-table"><thead><tr><th></th>';
+  header.forEach(h => html += `<th>${h}</th>`);
+  html += '</tr></thead><tbody>';
+  
+  for (let i = 1; i < lines4.length; i++) {
+    const parts = lines4[i].split(',');
+    if (parts[0]) {
+      html += `<tr><th style="text-align:left">${parts[0]}</th>`;
+      for (let j = 1; j < parts.length; j++) {
+        const val = parseFloat(parts[j]);
+        let bg = '';
+        if (!isNaN(val)) {
+          const intensity = Math.abs(val);
+          if (parts[0] === header[j - 1]) bg = `background:#00e5a015;color:#00e5a0`;
+          else if (val > 0) bg = `background:rgba(79,127,255,${(intensity * 0.35).toFixed(2)})`;
+          else bg = `background:rgba(255,107,107,${(intensity * 0.35).toFixed(2)})`;
+        }
+        html += `<td style="${bg}">${isNaN(val) ? '—' : val.toFixed(2)}</td>`;
+      }
+      html += '</tr>';
+    }
+  }
+  
+  html += '</tbody></table>';
+  matrixWrap.innerHTML = html;
+
+  resultsEl.style.display = 'block';
+}
+</script>
+</body>
+</html>

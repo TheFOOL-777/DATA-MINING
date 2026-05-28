@@ -1,0 +1,9 @@
+Itemset,Support_Count,Support
+bread,55,0.5
+eggs,44,0.4
+milk,55,0.5
+rice,33,0.3
+canned tuna,22,0.2
+soft drinks,22,0.2
+coffee,44,0.4
+butter,33,0.3
